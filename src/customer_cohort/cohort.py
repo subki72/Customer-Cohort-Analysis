@@ -72,23 +72,17 @@ def generate_synthetic_transactions(
     minute_offsets = rng.integers(0, 59, size=n_rows).tolist()
 
     dates = [
-        (
-            start_date + timedelta(days=int(day), hours=int(hour), minutes=int(minute))
-        ).strftime("%m/%d/%Y %H:%M")
-        for day, hour, minute in zip(
-            day_offsets, hour_offsets, minute_offsets, strict=True
+        (start_date + timedelta(days=int(day), hours=int(hour), minutes=int(minute))).strftime(
+            "%m/%d/%Y %H:%M"
         )
+        for day, hour, minute in zip(day_offsets, hour_offsets, minute_offsets, strict=True)
     ]
 
     df = pd.DataFrame(
         {
-            "InvoiceNo": [
-                str(val) for val in rng.integers(500000, 600000, size=n_rows)
-            ],
+            "InvoiceNo": [str(val) for val in rng.integers(500000, 600000, size=n_rows)],
             "StockCode": [str(val) for val in rng.integers(10000, 99999, size=n_rows)],
-            "Description": [
-                f"Product {val}" for val in rng.integers(1, 20, size=n_rows)
-            ],
+            "Description": [f"Product {val}" for val in rng.integers(1, 20, size=n_rows)],
             "Quantity": rng.integers(1, 20, size=n_rows),
             "InvoiceDate": dates,
             "UnitPrice": np.round(rng.uniform(1.0, 100.0, size=n_rows), 2),
@@ -112,9 +106,7 @@ def _validate_required_columns(df: pd.DataFrame) -> None:
         raise ValueError(f"Missing required transaction columns: {', '.join(missing)}")
 
 
-def load_transactions_csv(
-    csv_path: str | Path, max_rows: int | None = None
-) -> pd.DataFrame:
+def load_transactions_csv(csv_path: str | Path, max_rows: int | None = None) -> pd.DataFrame:
     """Load and validate a transaction CSV file with encoding fallback.
 
     Args:
@@ -187,13 +179,9 @@ def clean_transactions(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
 
     dropped_count = raw_count - len(cleaned)
     if dropped_count > 0:
-        logger.warning(
-            "Filtered %d invalid transaction rows out of %d", dropped_count, raw_count
-        )
+        logger.warning("Filtered %d invalid transaction rows out of %d", dropped_count, raw_count)
     else:
-        logger.info(
-            "Cleaned %d valid transactions with zero dropped rows", len(cleaned)
-        )
+        logger.info("Cleaned %d valid transactions with zero dropped rows", len(cleaned))
     return cleaned, dropped_count
 
 
@@ -220,16 +208,12 @@ def compute_cohort_matrix(
         working["InvoiceDate"] = pd.to_datetime(working["InvoiceDate"], errors="coerce")
         working = working.dropna(subset=["InvoiceDate", "CustomerID"]).copy()
         if working.empty:
-            raise ValueError(
-                "No valid InvoiceDate/CustomerID records remain for cohort matrix"
-            )
+            raise ValueError("No valid InvoiceDate/CustomerID records remain for cohort matrix")
         working["year"] = working["InvoiceDate"].dt.year.astype(int)
         working["month"] = working["InvoiceDate"].dt.month.astype(int)
 
     working["cohort"] = (working["year"] * 100 + working["month"]).astype(int)
-    working["first_cohort"] = (
-        working.groupby("CustomerID")["cohort"].transform("min").astype(int)
-    )
+    working["first_cohort"] = working.groupby("CustomerID")["cohort"].transform("min").astype(int)
     cohort_year = working["first_cohort"] // 100
     cohort_month = working["first_cohort"] % 100
     working["cohort_distance"] = (
@@ -247,9 +231,7 @@ def compute_cohort_matrix(
 
     cohort_sizes = cohort_counts.iloc[:, 0]
     if (cohort_sizes <= 0).any() or cohort_sizes.isna().any():
-        raise ValueError(
-            "Invalid Month-0 cohort size detected during retention calculation"
-        )
+        raise ValueError("Invalid Month-0 cohort size detected during retention calculation")
 
     retention_matrix = cohort_counts.divide(cohort_sizes, axis=0)
     logger.info(
@@ -280,9 +262,7 @@ def summarize_retention_insights(
         raise ValueError("Cannot summarize empty cohort matrices")
 
     month_zero_col = cohort_counts.columns[0]
-    cohort_sizes = {
-        str(int(idx)): int(val) for idx, val in cohort_counts[month_zero_col].items()
-    }
+    cohort_sizes = {str(int(idx)): int(val) for idx, val in cohort_counts[month_zero_col].items()}
     total_acquired = int(sum(cohort_sizes.values()))
 
     avg_month_1_retention: float | None = None
@@ -297,9 +277,7 @@ def summarize_retention_insights(
     golden_retention: float | None = None
     post_zero_cols = [col for col in retention_matrix.columns if int(col) >= 1]
     if post_zero_cols:
-        mean_post_zero = (
-            retention_matrix[post_zero_cols].mean(axis=1, skipna=True).dropna()
-        )
+        mean_post_zero = retention_matrix[post_zero_cols].mean(axis=1, skipna=True).dropna()
         if not mean_post_zero.empty:
             best_idx = mean_post_zero.idxmax()
             golden_cohort = str(int(best_idx))

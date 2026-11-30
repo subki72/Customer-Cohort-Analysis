@@ -83,11 +83,7 @@ def _resolve_safe_csv_path(raw_path: str, workspace_root: Path) -> Path:
 
     base_dir = workspace_root.resolve()
     candidate = Path(raw_path)
-    resolved = (
-        candidate.resolve()
-        if candidate.is_absolute()
-        else (base_dir / candidate).resolve()
-    )
+    resolved = candidate.resolve() if candidate.is_absolute() else (base_dir / candidate).resolve()
 
     if not resolved.is_relative_to(base_dir):
         raise HTTPException(
@@ -95,9 +91,7 @@ def _resolve_safe_csv_path(raw_path: str, workspace_root: Path) -> Path:
             detail="csv_path must remain inside the workspace root",
         )
     if resolved.suffix.lower() != ".csv":
-        raise HTTPException(
-            status_code=400, detail="csv_path must point to a .csv file"
-        )
+        raise HTTPException(status_code=400, detail="csv_path must point to a .csv file")
     if not resolved.is_file():
         raise HTTPException(status_code=404, detail="Requested CSV file does not exist")
     return resolved
@@ -154,12 +148,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         request: Request,
         exc: Exception,
     ) -> JSONResponse:
-        logger.exception(
-            "Unhandled error for request path=%s: %s", request.url.path, exc
-        )
-        return JSONResponse(
-            status_code=500, content={"detail": "Internal server error"}
-        )
+        logger.exception("Unhandled error for request path=%s: %s", request.url.path, exc)
+        return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
     @application.get("/health", response_model=HealthResponse, tags=["System"])
     async def health() -> HealthResponse:
@@ -176,9 +166,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         tags=["Cohort Analysis"],
     )
     async def default_retention() -> dict[str, Any]:
-        default_csv = (
-            active_settings.workspace_root / active_settings.data_path
-        ).resolve()
+        default_csv = (active_settings.workspace_root / active_settings.data_path).resolve()
         csv_input: Path | None = (
             default_csv
             if default_csv.is_relative_to(active_settings.workspace_root.resolve())

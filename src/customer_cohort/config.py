@@ -13,9 +13,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_WORKSPACE_ROOT: Path = Path(__file__).resolve().parents[2]
 ALLOWED_DATA_EXTENSIONS: frozenset[str] = frozenset({".csv"})
-VALID_LOG_LEVELS: frozenset[str] = frozenset(
-    {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}
-)
+VALID_LOG_LEVELS: frozenset[str] = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
 
 
 @dataclass(frozen=True)
@@ -49,9 +47,7 @@ def _parse_positive_int(raw_value: str | None, default: int, field_name: str) ->
     return parsed
 
 
-def _parse_non_negative_int(
-    raw_value: str | None, default: int, field_name: str
-) -> int:
+def _parse_non_negative_int(raw_value: str | None, default: int, field_name: str) -> int:
     """Parse a non-negative integer from an environment value."""
     if raw_value is None or not raw_value.strip():
         return default
@@ -96,9 +92,7 @@ def load_settings(env_file: str | Path | None = None) -> Settings:
     settings = Settings(
         environment=os.getenv("COHORT_ENV", "development").strip() or "development",
         log_level=log_level,
-        data_path=Path(
-            os.getenv("COHORT_DATA_PATH", "dummy_data.csv").strip() or "dummy_data.csv"
-        ),
+        data_path=Path(os.getenv("COHORT_DATA_PATH", "dummy_data.csv").strip() or "dummy_data.csv"),
         output_dir=Path(os.getenv("COHORT_OUTPUT_DIR", "outputs").strip() or "outputs"),
         synthetic_rows=_parse_positive_int(
             os.getenv("COHORT_SYNTHETIC_ROWS"), 1000, "COHORT_SYNTHETIC_ROWS"
@@ -113,9 +107,7 @@ def load_settings(env_file: str | Path | None = None) -> Settings:
             os.getenv("COHORT_MAX_CSV_ROWS"), 250_000, "COHORT_MAX_CSV_ROWS"
         ),
         api_host=os.getenv("COHORT_API_HOST", "0.0.0.0").strip() or "0.0.0.0",
-        api_port=_parse_positive_int(
-            os.getenv("COHORT_API_PORT"), 8000, "COHORT_API_PORT"
-        ),
+        api_port=_parse_positive_int(os.getenv("COHORT_API_PORT"), 8000, "COHORT_API_PORT"),
         cors_origins=_parse_cors_origins(os.getenv("COHORT_CORS_ORIGINS")),
     )
     logger.info(

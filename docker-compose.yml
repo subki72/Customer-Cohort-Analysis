@@ -1,0 +1,26 @@
+services:
+  cohort-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: customer-cohort-api
+    ports:
+      - "8000:8000"
+    environment:
+      COHORT_ENV: production
+      COHORT_LOG_LEVEL: INFO
+      COHORT_DATA_PATH: dummy_data.csv
+      COHORT_OUTPUT_DIR: /app/outputs
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

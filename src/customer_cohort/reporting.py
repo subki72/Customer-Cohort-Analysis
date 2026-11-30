@@ -131,9 +131,7 @@ def build_json_report(result: CohortAnalysisResult) -> dict[str, Any]:
         },
         "insights": result.insights,
         "cohort_counts": _matrix_to_nested_dict(result.cohort_counts, as_int=True),
-        "retention_rates": _matrix_to_nested_dict(
-            result.retention_matrix, as_int=False
-        ),
+        "retention_rates": _matrix_to_nested_dict(result.retention_matrix, as_int=False),
         "retention_annotations": _annotations_to_nested_dict(annotations),
     }
 
@@ -190,9 +188,7 @@ def build_markdown_report(result: CohortAnalysisResult) -> str:
     lines.append("| Cohort | " + " | ".join(col_headers) + " |")
     lines.append("|---" * (len(col_headers) + 1) + "|")
     for row_idx in annotations.index:
-        cells = [
-            str(annotations.loc[row_idx, col]) or "-" for col in annotations.columns
-        ]
+        cells = [str(annotations.loc[row_idx, col]) or "-" for col in annotations.columns]
         lines.append(f"| {int(row_idx)} | " + " | ".join(cells) + " |")
 
     lines.append("")
